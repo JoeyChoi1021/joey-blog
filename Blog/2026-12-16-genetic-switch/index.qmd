@@ -1,0 +1,148 @@
+---
+title: "The genetic switch: how two repressors make a decision"
+description: "Two genes that repress each other can lock into one of two states."
+date: "2026-12-16"
+categories:
+  - gene regulation
+  - biophysics
+---
+
+::: {.callout-note appearance="simple"}
+**Related.** The probability that a repressor sits on a promoter, $p_{\text{bound}}$, comes from [Gene regulation, part 1](../2026-12-12-gene-regulation-model/index.qmd).
+:::
+
+One of the beauties of biology is that gene regulation can work as a switch or as an oscillator. Cells turn genes on and off depending on cues from their environment, and some even do it in rhythm.
+
+In this post I look at how gene expression changes over time, using the simplest example: a **switch made of two genes that repress each other**.
+
+## The system
+
+```{=html}
+<svg viewBox="0 0 740 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Genetic switch with two promoters, two repressors, a reporter and two inducers" style="max-width:100%;height:auto;font-family:sans-serif;font-size:14px;">
+  <defs>
+    <marker id="gs-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="currentColor"/>
+    </marker>
+  </defs>
+  <g fill="none" stroke="currentColor" stroke-width="2">
+    <!-- DNA backbone -->
+    <line x1="30" y1="188" x2="710" y2="188" stroke-width="3" opacity="0.5"/>
+    <!-- transcription arrows from the two promoters -->
+    <path d="M 130 170 V 148 H 168" marker-end="url(#gs-arrow)"/>
+    <path d="M 420 170 V 148 H 458" marker-end="url(#gs-arrow)"/>
+    <!-- repressor 2 represses promoter 2 -->
+    <path d="M 215 170 V 90 H 385 V 128"/>
+    <line x1="370" y1="128" x2="400" y2="128" stroke-width="4"/>
+    <!-- repressor 1 represses promoter 1 -->
+    <path d="M 500 206 V 280 H 95 V 238"/>
+    <line x1="80" y1="238" x2="110" y2="238" stroke-width="4"/>
+    <!-- inducer 2 acts on repressor 2 -->
+    <line x1="300" y1="52" x2="300" y2="80"/>
+    <line x1="286" y1="80" x2="314" y2="80" stroke-width="4"/>
+    <!-- inducer 1 acts on repressor 1 -->
+    <line x1="300" y1="322" x2="300" y2="292"/>
+    <line x1="286" y1="292" x2="314" y2="292" stroke-width="4"/>
+  </g>
+  <!-- genes and promoters -->
+  <rect x="50"  y="170" width="90"  height="36" rx="4" fill="#475569"/>
+  <rect x="145" y="170" width="140" height="36" rx="4" fill="#2563eb"/>
+  <rect x="340" y="170" width="90"  height="36" rx="4" fill="#475569"/>
+  <rect x="435" y="170" width="130" height="36" rx="4" fill="#ea580c"/>
+  <rect x="570" y="170" width="110" height="36" rx="4" fill="#16a34a"/>
+  <g fill="#ffffff" text-anchor="middle">
+    <text x="95"  y="193">promoter 1</text>
+    <text x="215" y="193">repressor 2</text>
+    <text x="385" y="193">promoter 2</text>
+    <text x="500" y="193">repressor 1</text>
+    <text x="625" y="193">reporter</text>
+  </g>
+  <!-- inducers -->
+  <g fill="currentColor" text-anchor="middle" font-weight="bold">
+    <text x="300" y="42">inducer 2</text>
+    <text x="300" y="340">inducer 1</text>
+  </g>
+</svg>
+```
+
+- Promoter 1 drives repressor 2, and repressor 2 shuts down promoter 2.
+- Promoter 2 drives repressor 1 (and a reporter), and repressor 1 shuts down promoter 1.
+- Each inducer switches off one of the repressors.
+
+## The rate equations
+
+Let $c_1$ and $c_2$ be the concentrations of the two repressors. Two processes change them:
+
+1. **Degradation.** Each protein is lost at a rate proportional to its concentration, $-Kc_1$ and $-Kc_2$.
+
+2. **Production, reduced by the other repressor.** The production rate is $\gamma(1-p_{\text{bound}})$, where $\gamma$ is the basal rate and $p_{\text{bound}}$ is the probability that the other repressor sits on the promoter.
+
+For $p_{\text{bound}}$ we use the Hill function, with the binding constant $K_b$ and the Hill coefficient $n$. For the promoter that repressor 1 binds, it is
+
+$$
+p_{\text{bound}}(c_1) = \frac{K_b\,c_1^{\,n}}{1 + K_b\,c_1^{\,n}}
+$$
+
+so the production rate of protein 2 is
+
+$$
+\gamma\left(1 - p_{\text{bound}}\right) = \frac{\gamma}{1 + K_b\,c_1^{\,n}}
+$$
+
+Putting both processes together gives
+
+$$
+\begin{aligned}
+\frac{dc_1}{dt} &= -Kc_1 + \frac{\gamma}{1 + K_b\,c_2^{\,n}},\\[6pt]
+\frac{dc_2}{dt} &= -Kc_2 + \frac{\gamma}{1 + K_b\,c_1^{\,n}}.
+\end{aligned}
+$$
+
+### Fewer parameters
+
+To simplify, we use $u = K_b^{1/n}\,c_1$ and $v = K_b^{1/n}\,c_2$, and measure time in units of $1/K$. Only one parameter besides $n$ is left, $\alpha = \gamma K_b^{1/n}/K$, which is the strength of production:
+
+$$
+\begin{aligned}
+\frac{du}{dt} &= -u + \frac{\alpha}{1 + v^{\,n}},\\[6pt]
+\frac{dv}{dt} &= -v + \frac{\alpha}{1 + u^{\,n}}.
+\end{aligned}
+$$
+
+## The steady states
+
+At steady state, $du/dt = 0$ and $dv/dt = 0$:
+
+$$
+u^* = \frac{\alpha}{1 + v^{*\,n}}, \qquad v^* = \frac{\alpha}{1 + u^{*\,n}}
+$$
+
+The equations are symmetric in $u$ and $v$, so one solution is easy to see: $u^* = v^*$. But this one does not behave like a switch, because both genes are equally on.
+
+To find the others, write $f(x) = \alpha/(1+x^n)$. The steady states are $u^*=f(v^*)$ and $v^*=f(u^*)$, so $u^* = f(f(u^*))$. For $n = 2$ this is
+
+$$
+u^* = \frac{\alpha}{1 + \left(\dfrac{\alpha}{1 + u^{*\,2}}\right)^{2}}
+$$
+
+which can be rearranged into two factors:
+
+$$
+\left(u^{*2} - \alpha u^* + 1\right)\left(u^{*3} + u^* - \alpha\right) = 0
+$$
+
+- **The second factor** is the symmetric solution, $u^* = v^*$.
+- **The first factor** gives the switch:
+
+  $$
+  u^* = \frac{\alpha \pm \sqrt{\alpha^2 - 4}}{2}, \qquad v^* = \frac{1}{u^*}
+  $$
+
+  These two solutions exist only when $\alpha > 2$. In one of them $u$ is high and $v$ is low, and in the other it is the opposite.
+
+## Takeaways
+
+For $n = 2$:
+
+- **Weak production ($\alpha < 2$) gives no switch.** There is one steady state, and both genes are equally on.
+- **Strong production ($\alpha > 2$) gives a switch.** The balanced state becomes unstable, and the system settles with one gene on and the other one off.
+- **The starting point decides which gene wins.** An inducer can flip the switch by turning off the repressor that is currently winning.

@@ -1,0 +1,30 @@
+---
+title: "Paper notes: B cells in high-grade serous ovarian cancer"
+description: "What HGSOC is, and how B cells mature to respond to it."
+date: "2026-10-16"
+categories:
+  - oncology
+  - paper notes
+draft: true
+---
+
+## What is high-grade serous ovarian cancer?
+
+High-grade serous ovarian cancer (HGSOC) is a cancer that originates from ovarian cells or from secretory cells in the fallopian tube.
+
+## What do B cells do in HGSOC?
+
+B cells infiltrate the tumor and play a significant role there. They produce antibodies that react against tumor antigens, and they interact with CD4 T cells.
+
+## Where do B cells get their specificity?
+
+The spleen and lymph nodes are the base camp for B cells. This is where they build up their response to an antigen:
+
+1. B cells that have engaged an antigen form **germinal centers (GCs)**.
+2. In the GCs, they acquire random **somatic hypermutations (SHMs)** in their immunoglobulin genes.
+3. Affinity-based selection then keeps the B cells that bind best.
+
+## Still to write
+
+- Which paper these notes are from
+- The main findings of the paper

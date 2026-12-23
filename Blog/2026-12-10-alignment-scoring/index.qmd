@@ -1,0 +1,77 @@
+---
+title: "Scoring sequence alignments: when is a score significant?"
+description: "Random sequences also get a score above zero, so a high score alone is not enough."
+date: "2026-12-10"
+categories:
+  - sequence analysis
+draft: true
+---
+
+::: {.callout-note appearance="simple"}
+**Sequence series.** [Part 1: biological information](../2026-12-03-biological-information/index.qmd) · Part 2: scoring alignments (this post)
+:::
+
+When we compare one sequence against all the sequences in a dataset, we need a way of saying whether an alignment score could have come up by chance. A high score by itself does not tell us that. We need to know what random sequences would score.
+
+## Random sequences have a nonzero score
+
+Take two random sequences of length $N$ built only from 0 and 1. Let $p$ be the probability of finding a 0, so the probability of finding a 1 is $1-p$. We write $\langle S \rangle$ for the average of a quantity $S$.
+
+The average total score is the sum over all positions, and every position is statistically the same:
+
+$$
+\langle S_{\text{tot}} \rangle = \left\langle \sum_{i=1}^{N} S(\sigma_i, \sigma'_i) \right\rangle = N\,\langle S(\sigma, \sigma') \rangle
+$$
+
+With the simplest scoring, 1 for a match and 0 for a mismatch, the score of one position is
+
+$$
+S(\sigma, \sigma') = \sigma\sigma' + (1-\sigma)(1-\sigma')
+$$
+
+The two sequences are independent, so $\langle \sigma\sigma' \rangle = \langle \sigma \rangle \langle \sigma' \rangle$. The average of one position is
+
+$$
+\langle \sigma \rangle = 1\cdot(1-p) + 0\cdot p = 1-p = \langle \sigma' \rangle
+$$
+
+and therefore
+
+$$
+\langle S_{\text{tot}} \rangle = N\left[(1-p)^2 + p^2\right] > 0
+$$
+
+The average random score is always positive. To judge a given score, we therefore need the whole distribution of random scores.
+
+## The distribution of the best scores
+
+An alignment search keeps the *highest* score it finds. This is like drawing 100 samples from a Gaussian, keeping only the largest one, and repeating this again and again. The largest values follow an extreme-value distribution known as the **Gumbel distribution**:
+
+$$
+P(S \le x) = \exp\left(-e^{-\lambda (x-\mu)}\right)
+$$
+
+where $\mu$ sets the position of the peak and $\lambda$ sets the width. The probability of finding a score between $x$ and $x+dx$ is then $p(x)\,dx$, with
+
+$$
+p(x) = \lambda\, e^{-\lambda (x-\mu)}\, \exp\left(-e^{-\lambda (x-\mu)}\right)
+$$
+
+A score is significant when it lies far out in the right tail of this distribution.
+
+## Similar function does not need a similar sequence
+
+Sequence similarity and functional similarity do not always go together. ParM, MreB and actin are a good example:
+
+- **ParM** is a bacterial analog of actin that helps to segregate plasmids.
+- **MreB** is a bacterial analog of actin that helps to maintain the cell shape.
+
+The three proteins are functionally very similar, but they share only 10 out of about 300 amino acids. How can such distinct proteins do the same job? If we color the hydrophobic and polar residues differently, all three show a similar pattern. Their chemical properties are conserved while their sequences are not.
+
+So we need to be careful when we use sequence comparison as our only window on function.
+
+## Still to write
+
+- The scoring model for a given alignment
+- Comparing all amino acids with a 20 × 20 matrix
+- Sequence and evolution

@@ -1,0 +1,433 @@
+---
+title: "Gene regulation, part 1: a thermodynamic model of transcription"
+description: "How likely is RNA polymerase to sit on a promoter, and how do activators and repressors change that?"
+date: "2026-12-12"
+categories:
+  - gene regulation
+  - biophysics
+---
+
+::: {.callout-note appearance="simple"}
+**Gene regulation series.** Part 1: the thermodynamic model (this post) · [Part 2: the *lac* operon](../2026-12-12-lac-operon/index.qmd)
+:::
+
+The beauty of biology is that the chemistry in a cell goes far beyond simple kinetics. Reactants and products are linked in a huge, complex network, and what governs that network most is regulation and signaling.
+
+In this post I build a model for one question: **how likely is it that RNA polymerase (RNAP) occupies a promoter, and how do activators and repressors change that probability?**
+
+## Why study gene expression quantitatively?
+
+Almost every cell in our body carries the same genome, but each cell uses only a fraction of its genes. This difference is what lets an embryo develop and what gives a multicellular organism its different tissues.
+
+We often draw gene regulation as a wiring diagram. Beneath the surface of that diagram, the decisions are made by the actual concentrations of the molecules involved. So to say when, where and how a gene is expressed, we need to measure it. Typical methods are:
+
+- qPCR
+- DNA microarray
+- ONPG assay
+
+## Promoter occupancy as a stand-in for expression
+
+Asking how strongly a gene is expressed is hard. A simpler question is whether its promoter is occupied. RNAP has to bind the promoter to start transcription, and it is not the only protein there. Transcription factors (TFs) bind this region too, and they come in two kinds:
+
+- **Repressors** down-regulate a gene. They occupy the promoter region and block RNAP from binding.
+- **Activators** up-regulate a gene. They bind next to the promoter and recruit RNAP to it.
+
+## Activators: recruiting RNAP
+
+### The four states of the promoter
+
+To get the probability that RNAP is bound, we first write the total partition function. With one RNAP site and one activator site, there are four possible states:
+
+1. **Empty:** both sites are empty.
+2. **RNAP:** only the RNAP site is occupied.
+3. **Activator:** only the activator site is occupied.
+4. **RNAP + activator:** both sites are occupied.
+
+$$
+\begin{aligned}
+Z_{\text{tot}}(P, A; N_{\text{NS}}) &= \underbrace{Z(P, A; N_{\text{NS}})}_{\text{empty promoter}} + \underbrace{Z(P - 1, A; N_{\text{NS}})\, e^{-\beta \varepsilon_{pd}^S}}_{\text{RNAP}} \\
+&\quad + \underbrace{Z(P, A - 1; N_{\text{NS}})\, e^{-\beta \varepsilon_{ad}^S}}_{\text{activator}} \\
+&\quad + \underbrace{Z(P - 1, A - 1; N_{\text{NS}})\, e^{-\beta (\varepsilon_{ad}^S + \varepsilon_{pd}^S + \varepsilon_{pa})}}_{\text{RNAP + activator}}
+\end{aligned}
+$$
+
+Here $Z(P,A;N_{\text{NS}})$ is the partition function for $P$ polymerases and $A$ activators spread over the $N_{\text{NS}}$ nonspecific sites:
+
+$$
+Z(P, A; N_{\text{NS}}) = \underbrace{\frac{N_{\text{NS}}!}{P!\, A!\, (N_{\text{NS}} - P - A)!}}_{\text{number of arrangements}} \times \underbrace{e^{-\beta P \varepsilon_{pd}^{\text{NS}}}\, e^{-\beta A \varepsilon_{ad}^{\text{NS}}}}_{\text{weight of each state}}
+$$
+
+| Symbol | Meaning |
+|-----|--------------------|
+| $P$, $A$ | Number of RNAP and activator molecules in the cell |
+| $N_{\text{NS}}$ | Number of nonspecific DNA sites, i.e. all the background genomic DNA |
+| $\varepsilon_{pd}^S$, $\varepsilon_{pd}^{\text{NS}}$ | Binding energy of RNAP to the promoter and to nonspecific DNA |
+| $\varepsilon_{ad}^S$, $\varepsilon_{ad}^{\text{NS}}$ | Binding energy of the activator to its own site and to nonspecific DNA |
+| $\varepsilon_{pa}$ | "Glue" energy between RNAP and the activator |
+| $\Delta\varepsilon$ | Specific minus nonspecific energy, e.g. $\Delta\varepsilon_{pd} = \varepsilon_{pd}^{S} - \varepsilon_{pd}^{\text{NS}}$ |
+
+To simplify, we take the case $N_{\text{NS}} \gg A + P$. There are so many nonspecific sites that two proteins almost never compete for the same one, which allows the approximation
+
+$$\frac{N_{\text{NS}}!}{(N_{\text{NS}}-A-P)!} \approx (N_{\text{NS}})^{A+P}$$
+
+### Probability that RNAP is bound
+
+RNAP is on the promoter in states 2 and 4, so
+
+$$
+p_{\text{bound}}(P, A; N_{\text{NS}}) = \frac{Z(P - 1, A; N_{\text{NS}})\, e^{-\beta \varepsilon_{pd}^S} + Z(P - 1, A - 1; N_{\text{NS}})\, e^{-\beta (\varepsilon_{ad}^S + \varepsilon_{pd}^S + \varepsilon_{pa})}}{Z_{\text{tot}}(P, A; N_{\text{NS}})}
+$$
+
+This simplifies to
+
+$$
+p_{\text{bound}}(P, A; N_{\text{NS}}) = \frac{1}{1 + \dfrac{N_{\text{NS}}}{P \, F_{\text{reg}}(A)}\, e^{\beta \Delta \varepsilon_{pd}}}
+$$
+
+where all the effect of the activator sits in one term, the **regulation factor**:
+
+$$
+F_{\text{reg}}(A) = \frac{1 + \dfrac{A}{N_{\text{NS}}}\, e^{-\beta (\Delta \varepsilon_{ad} + \varepsilon_{pa})}}{1 + \dfrac{A}{N_{\text{NS}}}\, e^{-\beta \Delta \varepsilon_{ad}}}
+$$
+
+Let's plot $p_{\text{bound}}$ against the number of activators $A$, with $N_{\text{NS}} = 4.6 \times 10^6$ and $\beta = 1/(k_B T)$. Occupancy rises from the basal level (dashed line, $A = 0$) and saturates as $A$ increases:
+
+```{ojs}
+//| echo: false
+viewof P = Inputs.range([100, 3000], {step: 100, value: 500, label: "RNAP molecules (P)"})
+viewof eps_pa = Inputs.range([-8, 2], {step: 0.5, value: -5, label: "Glue energy ε_pa (k_B T)"})
+viewof d_eps_ad = Inputs.range([-15, -5], {step: 0.5, value: -11, label: "Activator Δε_ad (k_B T)"})
+viewof d_eps_pd = Inputs.range([-8, -1], {step: 0.5, value: -5, label: "RNAP Δε_pd (k_B T)"})
+```
+
+```{ojs}
+//| echo: false
+N_NS = 4.6e6
+
+p_basal = 1 / (1 + (N_NS / P) * Math.exp(d_eps_pd))
+
+curveData = Array.from({length: 101}, (_, i) => {
+  const A = i * 5;
+  const f_reg = (1 + (A / N_NS) * Math.exp(-(d_eps_ad + eps_pa))) /
+                (1 + (A / N_NS) * Math.exp(-d_eps_ad));
+  const p_bound = 1 / (1 + (N_NS / (P * f_reg)) * Math.exp(d_eps_pd));
+  return {A, p_bound};
+})
+
+Plot.plot({
+  height: 360,
+  marginLeft: 55,
+  marginBottom: 45,
+  x: {label: "Number of activator molecules (A)", grid: true},
+  y: {label: "Promoter occupancy (p_bound)", domain: [0, 1], grid: true},
+  marks: [
+    Plot.ruleY([0]),
+    Plot.ruleY([p_basal], {stroke: "#94a3b8", strokeDasharray: "4,4"}),
+    Plot.line(curveData, {x: "A", y: "p_bound", stroke: "#2563eb", strokeWidth: 2.5, tip: true})
+  ]
+})
+```
+
+The sign of the glue energy decides what the activator does:
+
+| Glue energy | RNAP and activator | $F_{\text{reg}}(A)$ | When $A$ increases |
+|-------------|--------------------|---------------------|--------------------|
+| $\varepsilon_{pa} < 0$ | Attract each other | $> 1$ | $p_{\text{bound}}$ increases |
+| $\varepsilon_{pa} = 0$ | Ignore each other | $= 1$ | No change |
+| $\varepsilon_{pa} > 0$ | Repel each other | $< 1$ | $p_{\text{bound}}$ decreases |
+
+An interesting way to read this is to treat $P\,F_{\text{reg}}$ as $P_{\text{eff}}$, an *effective* number of polymerases. An activator ($F_{\text{reg}} > 1$) raises $P_{\text{eff}}$ and a repressor ($F_{\text{reg}} < 1$) lowers it. So a promoter with an activator behaves just like a promoter without one in a cell that has more polymerase.
+
+### Fold-change: comparing the model with experiments
+
+To check that this calculation carries weight, we need something we can measure in vivo. That is the fold-change: expression with the activator relative to the basal state without it.
+
+$$
+\text{fold-change} = \frac{p_{\text{bound}}(A \neq 0)}{p_{\text{bound}}(A = 0)} = \frac{1 + \dfrac{N_{\text{NS}}}{P}\, e^{\beta \Delta \varepsilon_{pd}}}{1 + \dfrac{N_{\text{NS}}}{P \, F_{\text{reg}}(A)}\, e^{\beta \Delta \varepsilon_{pd}}}
+$$
+
+Here it is for three glue energies, with $\Delta \varepsilon_{pd} = -5.3\,k_B T$, $\Delta \varepsilon_{ad} = -13.12\,k_B T$ and $N_{\text{NS}} = 4.6 \times 10^6$. A stronger attraction (more negative $\varepsilon_{pa}$) gives a steeper rise and a higher plateau:
+
+```{ojs}
+//| echo: false
+viewof P_fc = Inputs.range([100, 3000], {step: 100, value: 500, label: "RNAP molecules (P)"})
+```
+
+```{ojs}
+//| echo: false
+fcData = {
+  const N_ns = 4.6e6;
+  const d_pd = -5.3;
+  const d_ad = -13.12;
+  const basalDenomTerm = (N_ns / P_fc) * Math.exp(d_pd);
+  const epsList = [-3.5, -4.0, -4.5];
+  const rows = [];
+
+  for (const eps of epsList) {
+    const label = `ε_pa = ${eps.toFixed(1)} k_B T`;
+    for (let A = 0; A <= 250; A += 5) {
+      const f_reg = (1 + (A / N_ns) * Math.exp(-(d_ad + eps))) /
+                    (1 + (A / N_ns) * Math.exp(-d_ad));
+      const fold_change = (1 + basalDenomTerm) / (1 + basalDenomTerm / f_reg);
+      rows.push({A, fold_change, series: label});
+    }
+  }
+  return rows;
+}
+
+Plot.plot({
+  height: 360,
+  marginLeft: 55,
+  marginBottom: 45,
+  x: {label: "Number of activator molecules (A)", grid: true},
+  y: {label: "Fold-change", grid: true},
+  color: {
+    legend: true,
+    domain: ["ε_pa = -3.5 k_B T", "ε_pa = -4.0 k_B T", "ε_pa = -4.5 k_B T"],
+    range: ["#60a5fa", "#2563eb", "#1e3a8a"]
+  },
+  marks: [
+    Plot.ruleY([1], {stroke: "#94a3b8", strokeDasharray: "4,4"}),
+    Plot.line(fcData, {x: "A", y: "fold_change", stroke: "series", strokeWidth: 2.5, tip: true})
+  ]
+})
+```
+
+For a **weak promoter**, meaning little RNAP or weak RNAP–promoter binding, both $\frac{N_{\text{NS}}}{P} e^{\beta \Delta \varepsilon_{pd}} \gg 1$ and $\frac{N_{\text{NS}}}{P \, F_{\text{reg}}(A)} e^{\beta \Delta \varepsilon_{pd}} \gg 1$. The fold-change then simplifies in two steps:
+
+1. **Drop the "$1 +$" terms** on top and bottom, since $1 + X \approx X$ when $X \gg 1$:
+
+   $$
+   \text{fold-change} \approx \frac{\dfrac{N_{\text{NS}}}{P}\, e^{\beta \Delta \varepsilon_{pd}}}{\dfrac{N_{\text{NS}}}{P \, F_{\text{reg}}(A)}\, e^{\beta \Delta \varepsilon_{pd}}}
+   $$
+
+2. **Cancel** $\dfrac{N_{\text{NS}}}{P}\, e^{\beta \Delta \varepsilon_{pd}}$ from top and bottom:
+
+   $$
+   \text{fold-change} \approx F_{\text{reg}}(A)
+   $$
+
+So as long as the promoter is not too strong, the fold-change no longer depends on how well RNAP itself binds. It is just the regulation factor.
+
+### Activator bypass experiments
+
+Is recruitment really all an activator does? Bypass experiments test this by mixing and matching parts of different proteins. There are two designs:
+
+- **Type 1, non-tethered:** fuse the activation domain of an activator to a different protein that has its own DNA-binding domain.
+- **Type 2, tethered:** attach the activator directly to RNAP, so that the two travel together.
+
+In both cases the gene of interest was still activated. In the model, though, the two designs lead to different quantitative outcomes, which makes them a good test of how far the idea of regulated recruitment holds.
+
+**Type 1** is the case we already solved. It has the same four states as above, so its total weight is $W_{nt} = Z_{\text{tot}}(P,A;N_{\text{NS}})$. A different fusion protein only changes the values of $\Delta\varepsilon_{ad}$ and $\varepsilon_{pa}$.
+
+**Type 2** has only two states, because the activator is never on the promoter without RNAP:
+
+$$
+W_t = \underbrace{\frac{N_{\text{NS}}!}{P!\,(N_{\text{NS}}-P)!}\,e^{-\beta P\varepsilon_{pd}^{\text{NS}}}}_{\text{empty promoter}}
++ \underbrace{\frac{N_{\text{NS}}!}{(P-1)!\,(N_{\text{NS}}-P+1)!}\,e^{-\beta (P-1)\varepsilon_{pd}^{\text{NS}}}\,e^{-\beta(\varepsilon_{pd}^{S}+\Delta\varepsilon_{ad})}}_{\text{RNAP + tethered activator bound}}
+$$
+
+Dividing by the weight of the empty state removes the factorials and the nonspecific energies. The empty promoter gets weight $1$, and the bound state gets
+
+$$
+w = \frac{P}{N_{\text{NS}}}\, e^{-\beta(\Delta\varepsilon_{pd} + \Delta\varepsilon_{ad})}
+$$
+
+::: {.callout-tip collapse="true" title="Where does the factor P/N_NS come from?"}
+It is the ratio of the number of arrangements. Moving one RNAP onto the promoter leaves $P-1$ to place on the nonspecific sites:
+
+$$
+\frac{N_{\text{NS}}!\,/\,[(P-1)!\,(N_{\text{NS}}-P+1)!]}{N_{\text{NS}}!\,/\,[P!\,(N_{\text{NS}}-P)!]} = \frac{P}{N_{\text{NS}}-P+1} \approx \frac{P}{N_{\text{NS}}}
+$$
+
+The Boltzmann part has two pieces. $e^{-\beta\Delta\varepsilon_{pd}}$ is for moving RNAP from a nonspecific site to the promoter, and $e^{-\beta\Delta\varepsilon_{ad}}$ is the extra gain from the tethered activator.
+:::
+
+The occupancy is the weight of the bound state over the sum of both:
+
+$$
+p_{\text{bound}}(P; N_{\text{NS}}) = \frac{w}{1 + w} = \frac{1}{1 + \dfrac{N_{\text{NS}}}{P}\, e^{\beta\Delta\varepsilon_{ad}}\, e^{\beta\Delta\varepsilon_{pd}}}
+$$
+
+Comparing this with the general form above, the regulation factor of the tethered case is
+
+$$
+F_{\text{reg}} = e^{-\beta\Delta\varepsilon_{ad}}
+$$
+
+This is much simpler than type 1. The activator does not have to find the DNA first, so $A/N_{\text{NS}}$ disappears and $F_{\text{reg}}$ no longer depends on the number of activators. Since $\Delta\varepsilon_{ad} < 0$, we have $F_{\text{reg}} > 1$. In other words, tethering only shifts the binding energy of the polymerase from $\Delta\varepsilon_{pd}$ to $\Delta\varepsilon_{pd} + \Delta\varepsilon_{ad}$.
+
+**With toy numbers:** for $N_{\text{NS}}/P = 100$, $\Delta\varepsilon_{pd} = -5\,k_BT$ and $\Delta\varepsilon_{ad} = -2\,k_BT$, $p_{\text{bound}}$ goes from $0.60$ to $0.92$. The odds $p/(1-p)$ go up by $e^{2} \approx 7.4$, which is exactly $F_{\text{reg}}$.
+
+## Repressors: competing with RNAP
+
+The same logic works for repression. The repressor competes with RNAP for the promoter, so the simplest model has only three states: empty, RNAP bound, and repressor bound. The two are never bound together.
+
+$$
+Z_{\text{tot}}(P,R;N_{\text{NS}}) = \underbrace{Z(P,R;N_{\text{NS}})}_{\text{empty}} + \underbrace{Z(P-1,R;N_{\text{NS}})\,e^{-\beta\varepsilon_{pd}^{S}}}_{\text{RNAP}} + \underbrace{Z(P,R-1;N_{\text{NS}})\,e^{-\beta\varepsilon_{rd}^{S}}}_{\text{repressor}}
+$$
+
+$Z(P,R;N_{\text{NS}})$ has the same form as before, with the repressor in place of the activator:
+
+$$
+Z(P,R;N_{\text{NS}}) = \frac{N_{\text{NS}}!}{P!\,R!\,(N_{\text{NS}}-P-R)!}\, e^{-\beta P\varepsilon_{pd}^{\text{NS}}}\, e^{-\beta R\varepsilon_{rd}^{\text{NS}}}
+$$
+
+We again divide every term by the weight of the empty state and use $N_{\text{NS}} \gg P + R$. The renormalized weights are
+
+$$
+w_p = \frac{P}{N_{\text{NS}}}\, e^{-\beta\Delta\varepsilon_{pd}}, \qquad w_r = \frac{R}{N_{\text{NS}}}\, e^{-\beta\Delta\varepsilon_{rd}}
+$$
+
+so $p_{\text{bound}} = w_p/(1 + w_p + w_r)$. Dividing top and bottom by $w_p$ gives
+
+$$
+p_{\text{bound}}(P,R;N_{\text{NS}}) = \frac{1}{1 + \dfrac{N_{\text{NS}}}{P}\, e^{\beta\Delta\varepsilon_{pd}} \left(1 + \dfrac{R}{N_{\text{NS}}}\, e^{-\beta\Delta\varepsilon_{rd}}\right)}
+$$
+
+and the regulation factor of the repressor is
+
+$$
+F_{\text{reg}}(R) = \left(1 + \frac{R}{N_{\text{NS}}}\, e^{-\beta\Delta\varepsilon_{rd}}\right)^{-1}
+$$
+
+This is always below 1 when repressor is present, so the repressor lowers the effective number of RNAP at the promoter.
+
+## Activators and repressors together
+
+Real genes are often activated and repressed at the same time. With RNAP ($P$ copies), activator ($A$ copies) and repressor ($R$ copies) all present, there are six states. Each weight is again divided by the weight of the empty state.
+
+| # | State | Renormalized weight |
+|--|----------------|--------------------|
+| 1 | Empty promoter | $1$ |
+| 2 | RNAP bound | $\dfrac{P}{N_{\text{NS}}}\,e^{-\beta\Delta\varepsilon_{pd}}$ |
+| 3 | Activator bound | $\dfrac{A}{N_{\text{NS}}}\,e^{-\beta\Delta\varepsilon_{ad}}$ |
+| 4 | RNAP and activator bound | $\dfrac{P}{N_{\text{NS}}}\dfrac{A}{N_{\text{NS}}}\,e^{-\beta(\Delta\varepsilon_{pd}+\Delta\varepsilon_{ad}+\varepsilon_{pa})}$ |
+| 5 | Repressor bound | $\dfrac{R}{N_{\text{NS}}}\,e^{-\beta\Delta\varepsilon_{rd}}$ |
+| 6 | Activator and repressor bound | $\dfrac{A}{N_{\text{NS}}}\dfrac{R}{N_{\text{NS}}}\,e^{-\beta(\Delta\varepsilon_{ad}+\Delta\varepsilon_{rd})}$ |
+
+RNAP is bound in states 2 and 4. To keep the algebra short, write $a = \frac{A}{N_{\text{NS}}}e^{-\beta\Delta\varepsilon_{ad}}$ for the activator weight and $r = \frac{R}{N_{\text{NS}}}e^{-\beta\Delta\varepsilon_{rd}}$ for the repressor weight. The states without RNAP (1, 3, 5 and 6) add up to $1 + a + r + ar = (1+a)(1+r)$, so
+
+$$
+p_{\text{bound}} = \frac{w_p\left(1 + a\,e^{-\beta\varepsilon_{pa}}\right)}{(1+a)(1+r) + w_p\left(1 + a\,e^{-\beta\varepsilon_{pa}}\right)}
+$$
+
+Dividing top and bottom by the numerator brings back the general form
+
+$$
+p_{\text{bound}}(P,A,R;N_{\text{NS}}) = \frac{1}{1 + \dfrac{N_{\text{NS}}}{P\,F_{\text{reg}}(A,R)}\,e^{\beta\Delta\varepsilon_{pd}}}
+$$
+
+with
+
+$$
+F_{\text{reg}}(A,R) = \frac{1 + \dfrac{A}{N_{\text{NS}}}e^{-\beta(\Delta\varepsilon_{ad}+\varepsilon_{pa})}}{\left(1 + \dfrac{A}{N_{\text{NS}}}e^{-\beta\Delta\varepsilon_{ad}}\right)\left(1 + \dfrac{R}{N_{\text{NS}}}e^{-\beta\Delta\varepsilon_{rd}}\right)}
+$$
+
+Activation sits in the numerator and repression in the denominator. $F_{\text{reg}} > 1$ means the gene is up-regulated, and $F_{\text{reg}} < 1$ means it is down-regulated.
+
+Here is $p_{\text{bound}}$ as a surface over $A$ and $R$. Drag it to rotate:
+
+```{ojs}
+//| echo: false
+viewof P_3d = Inputs.range([100, 3000], {step: 100, value: 500, label: "RNAP molecules (P)"})
+viewof d_pd_3d = Inputs.range([-8, -1], {step: 0.1, value: -5.3, label: "RNAP Δε_pd (k_B T)"})
+viewof d_ad_3d = Inputs.range([-16, -5], {step: 0.1, value: -10, label: "Activator Δε_ad (k_B T)"})
+viewof e_ap_3d = Inputs.range([-8, 2], {step: 0.1, value: -3.9, label: "Glue energy ε_pa (k_B T)"})
+viewof d_rd_3d = Inputs.range([-20, -10], {step: 0.1, value: -16.9, label: "Repressor Δε_rd (k_B T)"})
+viewof A_max_3d = Inputs.range([100, 3000], {step: 100, value: 1000, label: "Max activators (A)"})
+viewof R_max_3d = Inputs.range([1, 50], {step: 1, value: 10, label: "Max repressors (R)"})
+```
+
+```{ojs}
+//| echo: false
+Plotly = require("plotly.js-dist@2")
+```
+
+```{ojs}
+//| echo: false
+{
+  const N_NS = 4.6e6;
+  const n = 60;
+  const A_vals = Array.from({length: n + 1}, (_, i) => (i * A_max_3d) / n);
+  const R_vals = Array.from({length: n + 1}, (_, j) => (j * R_max_3d) / n);
+
+  const pBound = (A, R) => {
+    const f_reg = (1 + (A / N_NS) * Math.exp(-(d_ad_3d + e_ap_3d))) /
+                  ((1 + (A / N_NS) * Math.exp(-d_ad_3d)) * (1 + (R / N_NS) * Math.exp(-d_rd_3d)));
+    return 1 / (1 + (N_NS / (P_3d * f_reg)) * Math.exp(d_pd_3d));
+  };
+
+  const z = R_vals.map(R => A_vals.map(A => pBound(A, R)));
+
+  const div = document.createElement("div");
+  Plotly.newPlot(div, [{
+    type: "surface", x: A_vals, y: R_vals, z,
+    colorscale: "Viridis", cmin: 0, cmax: 1,
+    colorbar: {title: "p_bound"}
+  }], {
+    height: 520,
+    margin: {l: 0, r: 0, t: 10, b: 0},
+    scene: {
+      xaxis: {title: "Activators (A)"},
+      yaxis: {title: "Repressors (R)"},
+      zaxis: {title: "p_bound", range: [0, 1]}
+    }
+  }, {responsive: true});
+  return div;
+}
+```
+
+## Where do the binding energies come from?
+
+All these formulas are only useful if we have values for the binding energies. We can get them from equilibrium constants.
+
+Take a protein X that binds DNA:
+
+$$
+X + D \rightleftharpoons XD, \qquad K_X^{\text{bind}} = \frac{[XD]}{[X][D]}
+$$
+
+When one X binds, the free energy changes by $\Delta f_{XD}$. The more negative $\Delta f_{XD}$ is, or the larger $K_X^{\text{bind}}$ is, the stronger the binding.
+
+We can write $p_{\text{bound}}$, the fraction of sites that are occupied, in two ways.
+
+1. From concentrations:
+
+   $$
+   p_{\text{bound}} = \frac{[XD]}{[D] + [XD]} = \frac{K_X^{\text{bind}}[X]}{1 + K_X^{\text{bind}}[X]}
+   $$
+
+2. From statistical mechanics, with $[X]V_{\text{cell}}$ copies of X in a cell of volume $V_{\text{cell}}$:
+
+   $$
+   p_{\text{bound}} = \frac{[X]V_{\text{cell}}\,e^{-\beta\Delta f_{XD}}}{1 + [X]V_{\text{cell}}\,e^{-\beta\Delta f_{XD}}}
+   $$
+
+Comparing the two links the macroscopic and the microscopic view:
+
+$$
+\frac{K_X^{\text{bind}}}{V_{\text{cell}}} = e^{-\beta\Delta f_{XD}}
+$$
+
+So a measured equilibrium constant gives us the binding free energy, for example of RNAP on DNA.
+
+### Why a weak promoter can be useful
+
+Binding strength is not one fixed value. A cell can change a few base pairs of a promoter and weaken it, and this has a benefit. If a promoter is too strong, $p_{\text{bound}}$ is close to 1 whatever the TFs do, and the gene is always on. A weaker promoter depends on TFs, so the cell can regulate it.
+
+## Takeaways
+
+- **One number carries the regulation.** Every case has the same $p_{\text{bound}}$ formula, and only $F_{\text{reg}}$ changes:
+
+  | Case | $F_{\text{reg}}$ |
+  |------|------------------|
+  | Activator | $\dfrac{1 + \frac{A}{N_{\text{NS}}} e^{-\beta (\Delta \varepsilon_{ad} + \varepsilon_{pa})}}{1 + \frac{A}{N_{\text{NS}}} e^{-\beta \Delta \varepsilon_{ad}}}$ |
+  | Tethered activator | $e^{-\beta\Delta\varepsilon_{ad}}$ |
+  | Repressor | $\left(1 + \frac{R}{N_{\text{NS}}} e^{-\beta\Delta\varepsilon_{rd}}\right)^{-1}$ |
+  | Activator and repressor | Activator term × repressor term |
+
+- **For a weak promoter, the fold-change is $F_{\text{reg}}$ itself.** This makes the model testable.
+- **Weak promoters leave room for control.** A promoter that is always full cannot be regulated.
+
+Next, [part 2](../2026-12-12-lac-operon/index.qmd) uses this model on a real system, the *lac* operon.
