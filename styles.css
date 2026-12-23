@@ -5,3 +5,12 @@
 main.content {
   overflow-wrap: break-word;
 }
+
+/* Wide equations scroll sideways inside the text column, like the tables,
+   instead of pushing the whole page off a phone screen. */
+mjx-container[display="true"] {
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.25em 0;
+}

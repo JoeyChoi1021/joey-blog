@@ -18,7 +18,7 @@ website:
     right:
       - Blog.qmd
       - research.qmd
-      - analysis.qmd
+      #- analysis.qmd # hidden until the first analysis is approved for publishing
       #- job application.qmd
       - text: CV
         href: files/wonhyung-choi-cv.pdf
