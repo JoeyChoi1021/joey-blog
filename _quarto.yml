@@ -3,6 +3,7 @@ project:
   render:
     - "*.qmd"
     - "!joey-research-blog/" # old draft, kept locally as reference only
+    - "!private/" # local-only files
   resources:
     - files/ # copied to the website as-is (e.g. the CV PDF)
 
@@ -18,7 +19,6 @@ website:
       - Blog.qmd
       - research.qmd
       - analysis.qmd
-      - dailychecklist.qmd
       #- job application.qmd
       - text: CV
         href: files/wonhyung-choi-cv.pdf
