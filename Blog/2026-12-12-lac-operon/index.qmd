@@ -81,7 +81,7 @@ To see how looping affects repression, we can use a DNA construct that Müller e
    └────────────────────────────────────────────┘
 ```
 
-Compared with the natural *lac* operon, several elements were removed or replaced so that the model has as few unknowns as possible:
+Compared with the natural *lac* operon, several elements were removed or replaced, which leaves the model with few unknowns:
 
 | Element | What was done | Why |
 |-----|--------|---------------------|
