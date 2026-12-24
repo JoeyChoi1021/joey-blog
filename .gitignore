@@ -16,3 +16,6 @@
 /Analysis/2026-09-02-seq-vs-qpcr-correlation/
 
 /.luarc.json
+
+# Local-only files, never committed or published.
+/private/

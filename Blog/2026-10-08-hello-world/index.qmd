@@ -1,16 +1,9 @@
 ---
-title: "R Markdown and friends"
-description: "An experiment in using iframes and interactive slides to teach R Markdown"
-date: "2022-08-10"
+title: "Hello, world"
+description: "Who I am and why I'm starting this blog."
+date: "2026-10-08"
 categories:
-  - markdown
-  - teaching
-tags:
-  - r markdown
-  - reveal.js
-  - quarto
-  - rstudio visual mode
-
+  - meta
 ---
 
 I'm Joey (Wonhyung) Choi, an MSc Biology student at the University of Zurich. I work on **single-cell chromatin accessibility**: scATAC-seq and multiome (RNA + ATAC) sequencing. I do both the bench work and the analysis, so I call myself a *wet-dry hybrid*.

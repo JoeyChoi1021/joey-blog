@@ -1,0 +1,37 @@
+---
+title: "Biological information: why DNA is not just a string of letters"
+description: "Two ways in which a DNA sequence differs from printed text."
+date: "2026-12-03"
+categories:
+  - sequence analysis
+draft: true
+---
+
+::: {.callout-note appearance="simple"}
+**Sequence series.** Part 1: biological information (this post) · [Part 2: scoring alignments](../2026-12-10-alignment-scoring/index.qmd)
+:::
+
+Biological information consists of several layers. One of the most important windows into it is the study of DNA and protein sequences.
+
+We write these sequences as strings of letters, so it is easy to treat them like the text in a book. But they differ from text in some basic ways.
+
+## Letters can be swapped, nucleotides cannot
+
+A printed "A" stays an "A" in any font, size or color. We can even send it as Morse code and get the same letter back.
+
+This does not hold for biological sequences:
+
+- **The chemistry matters.** The "A" in a DNA sequence stands for a real molecule, an adenine nucleotide. If damage turns it into a different molecule, the message can change too.
+- **Translation goes one way.** A cell can read DNA into amino acids, but it cannot read amino acids back into DNA.
+
+## Biological information acts through molecules
+
+Biological information is passed on when molecules meet: one of them changes its shape or its location, and the cell responds.
+
+## Still to write
+
+- Why do we sequence?
+
+## Source
+
+These are my study notes on R. Phillips, J. Kondev and J. Theriot, *Physical Biology of the Cell*, 1st ed. (Garland Science, 2009), section 18.1.

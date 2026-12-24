@@ -1,9 +1,13 @@
 ---
 title: "Blog"
+description: "Study notes on gene regulation and biophysics."
 listing:
   contents: Blog
   feed: true
-  sort: "date desc"
+  sort:
+    - "date desc"
+    - "title"
+  fields: [date, title, categories, description, reading-time]
   type: default
   categories: true
   sort-ui: false

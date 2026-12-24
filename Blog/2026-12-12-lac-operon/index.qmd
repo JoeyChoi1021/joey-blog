@@ -1,0 +1,244 @@
+---
+title: "Gene regulation, part 2: the lac operon"
+description: "Using the thermodynamic model on a real system: repressor binding energies and DNA looping."
+date: "2026-12-12"
+categories:
+  - gene regulation
+  - biophysics
+---
+
+::: {.callout-note appearance="simple"}
+**Gene regulation series.** [Part 1: the thermodynamic model](../2026-12-12-gene-regulation-model/index.qmd) · Part 2: the *lac* operon (this post)
+:::
+
+In [part 1](../2026-12-12-gene-regulation-model/index.qmd) I built a model where all the effect of a transcription factor sits in one regulation factor, $F_{\text{reg}}$. Here I use it on the *lac* operon, first to get the binding energies of the Lac repressor and then to see what happens when the repressor bends the DNA into a loop.
+
+## How the *lac* operon is controlled
+
+Two proteins control it:
+
+- **LacI, the repressor,** binds to the *lac* operator and stops RNAP from binding to the promoter. When LacI binds allolactose, a byproduct of lactose, it stops working as a repressor.
+- **CAP, the activator,** binds to the CAP site upstream of the promoter and recruits RNAP, which increases transcription. CAP needs cAMP to bind. When glucose is abundant, cAMP drops and so does activation, and vice versa.
+
+Two details matter for the model:
+
+1. **There are three operators.** The main one, O1, is just downstream of the promoter. O2 and O3 are auxiliary operators.
+
+   ```
+     O3 ── CAP site ── promoter ── O1 ──[ lacZ ···· O2 ···· ]
+   ```
+
+2. **LacI is a tetramer.** It can hold two operators at the same time, which makes the DNA between them form a loop.
+
+## Repression with a single operator
+
+### The data
+
+In the experiments of Oehler et al. (1994), the auxiliary binding sites were deleted, so only one operator (O1, O2 or O3) was left in front of the *lacZ* gene. Repression was measured at two different numbers of Lac repressors per cell. For the model, the only thing that differs between the operators is the binding energy of the repressor.
+
+| Operator | Repression at 50 repressors | Repression at 900 repressors |
+|----------|----------------------------:|-----------------------------:|
+| O1       | 200                         | 4700                         |
+| O2       | 21                          | 320                          |
+| O3       | 1.3                         | 16                           |
+
+### The model
+
+We assume that the protein level is proportional to $p_{\text{bound}}$. The extent of repression is then
+
+$$
+\text{repression}(R) = \frac{p_{\text{bound}}(R=0)}{p_{\text{bound}}(R\neq 0)} = \frac{1 + \dfrac{P}{N_{\text{NS}}}e^{-\beta\Delta\varepsilon_{pd}} + \dfrac{R}{N_{\text{NS}}}e^{-\beta\Delta\varepsilon_{rd}}}{1 + \dfrac{P}{N_{\text{NS}}}e^{-\beta\Delta\varepsilon_{pd}}}
+$$
+
+For a weak promoter, $\dfrac{P}{N_{\text{NS}}}e^{-\beta\Delta\varepsilon_{pd}} \ll 1$, and this becomes
+
+$$
+\text{repression}(R) = \left[\text{fold-change}(R)\right]^{-1} \simeq \left[F_{\text{reg}}(R)\right]^{-1} = 1 + \frac{R}{N_{\text{NS}}}e^{-\beta\Delta\varepsilon_{rd}}
+$$
+
+### The binding energies
+
+Only $\Delta\varepsilon_{rd}$ is unknown here, so the data above are enough to determine it for each operator:
+
+| Operator | $\Delta\varepsilon_{rd}$ |
+|----------|-------------------------:|
+| O1       | $-16.9\,k_BT$            |
+| O2       | $-14.4\,k_BT$            |
+| O3       | $-11.2\,k_BT$            |
+
+O1 binds the repressor most strongly and O3 most weakly. With these values we can also predict the repression for any other number of repressors.
+
+## Repression with a DNA loop
+
+### A simpler construct
+
+To see how looping affects repression, we can use a DNA construct that Müller et al. (1996) designed for this:
+
+```
+  Oid ──[ spacer DNA ]── (CAP ✗) ── promoter ─ O1 ──────── lacZ
+   ▲                                            ▲
+   │         operator distance                  │
+   └────────────────────────────────────────────┘
+```
+
+Compared with the natural *lac* operon, several elements were removed or replaced, which leaves the model with few unknowns:
+
+| Element | What was done | Why |
+|-----|--------|---------------------|
+| CAP site | Deleted | Takes activation out of the problem, so only the repressor affects the promoter. |
+| O2 | Deleted | Only O1 and Oid are left, so a loop can only form between those two. |
+| O3 | Replaced by Oid | Oid is much stronger than O3 and about as strong as O1. When the authors put the weaker O3 back, repression went down. |
+| Promoter | Replaced by the stronger *lac*UV5 promoter | It does not depend on CAP, which fits with deleting the CAP site. |
+
+After these changes, only one variable changes the repression: the distance between the two operators.
+
+### The seven states
+
+We now have a main operator (next to the promoter) and an auxiliary operator (far from it). RNAP and a repressor on the main operator never coexist, because they compete for the same region. That leaves seven states. Dividing by the weight of the empty state, as in part 1, gives:
+
+| # | State | Renormalized weight |
+|--|------------------|------------------|
+| 1 | Empty | $1$ |
+| 2 | RNAP | $\dfrac{P}{N_{\text{NS}}}e^{-\beta\Delta\varepsilon_{pd}}$ |
+| 3 | RNAP, and repressor on the auxiliary operator | $\dfrac{P}{N_{\text{NS}}}\dfrac{R}{N_{\text{NS}}}e^{-\beta(\Delta\varepsilon_{pd}+\Delta\varepsilon_{rda})}$ |
+| 4 | Repressor on the main operator | $\dfrac{R}{N_{\text{NS}}}e^{-\beta\Delta\varepsilon_{rdm}}$ |
+| 5 | Repressor on the auxiliary operator | $\dfrac{R}{N_{\text{NS}}}e^{-\beta\Delta\varepsilon_{rda}}$ |
+| 6 | Two repressors, one on each operator | $\dfrac{R}{N_{\text{NS}}}\dfrac{R-1}{N_{\text{NS}}}e^{-\beta(\Delta\varepsilon_{rdm}+\Delta\varepsilon_{rda})}$ |
+| 7 | One repressor looping between both operators | $\dfrac{R}{N_{\text{NS}}}e^{-\beta(\Delta\varepsilon_{rdm}+\Delta\varepsilon_{rda}+\Delta F_{\text{loop}})}$ |
+
+$\Delta\varepsilon_{rdm}$ and $\Delta\varepsilon_{rda}$ are the binding energies of the repressor for the main and the auxiliary operator, and $\Delta F_{\text{loop}}$ is the free energy cost of forming the loop.
+
+::: {.callout-tip collapse="true" title="The full partition function"}
+The seven terms are in the same order as the seven states in the table.
+
+$$
+\begin{aligned}
+Z_{\text{tot}}(P,R;N_{\text{NS}}) ={}& Z(P,R;N_{\text{NS}}) + Z(P-1,R;N_{\text{NS}})\,e^{-\beta\varepsilon_{pd}^{S}}\\
+&+ Z(P-1,R-1;N_{\text{NS}})\,e^{-\beta\varepsilon_{pd}^{S}}\,e^{-\beta\varepsilon_{rda}^{S}}\\
+&+ Z(P,R-1;N_{\text{NS}})\,e^{-\beta\varepsilon_{rdm}^{S}} + Z(P,R-1;N_{\text{NS}})\,e^{-\beta\varepsilon_{rda}^{S}}\\
+&+ Z(P,R-2;N_{\text{NS}})\,e^{-\beta\varepsilon_{rdm}^{S}}\,e^{-\beta\varepsilon_{rda}^{S}}\\
+&+ Z(P,R-1;N_{\text{NS}})\,e^{-\beta\varepsilon_{rdm}^{S}}\,e^{-\beta\varepsilon_{rda}^{S}}\,e^{-\beta F_{\text{loop}}}
+\end{aligned}
+$$
+:::
+
+### What the loop costs
+
+A loop can have many shapes, so the looped state is really a sum over all of them:
+
+$$
+Z_{\text{looped}}(P,R-1;N_{\text{NS}}) = \sum_{\text{loops}} Z(P,R-1;N_{\text{NS}})\,e^{-\beta\varepsilon_{rdm}^{S}}\,e^{-\beta\varepsilon_{rda}^{S}}\,e^{-\beta\varepsilon_{\text{loop}}}
+$$
+
+where $\varepsilon_{\text{loop}}$ is the energy of one particular shape. The binding energies do not depend on the shape, so we can take them out of the sum:
+
+$$
+Z_{\text{looped}}(P,R-1;N_{\text{NS}}) = Z(P,R-1;N_{\text{NS}})\,e^{-\beta\varepsilon_{rdm}^{S}}\,e^{-\beta\varepsilon_{rda}^{S}}\sum_{\text{loops}}e^{-\beta\varepsilon_{\text{loop}}}
+$$
+
+As a simple scheme, we replace the whole sum by one effective free energy:
+
+$$
+\sum_{\text{loops}}e^{-\beta\varepsilon_{\text{loop}}} = e^{-\beta F_{\text{loop}}}
+$$
+
+The table uses $\Delta F_{\text{loop}} = F_{\text{loop}} + \varepsilon_{rd}^{\text{NS}}$. The second term is there because a single repressor holds both operators but leaves only one nonspecific site.
+
+### Repression as a function of the loop
+
+RNAP is bound in states 2 and 3. Putting these over the sum of all seven states and comparing with the general form from part 1 gives the regulation factor:
+
+$$
+\begin{aligned}
+F_{\text{reg}}(R) = \left(1 + \frac{R}{N_{\text{NS}}}e^{-\beta\Delta\varepsilon_{rda}}\right)
+\Bigg[\,&1 + \frac{R}{N_{\text{NS}}}\left(e^{-\beta\Delta\varepsilon_{rdm}} + e^{-\beta\Delta\varepsilon_{rda}}\right)\\
+&+ \frac{R(R-1)}{(N_{\text{NS}})^2}e^{-\beta(\Delta\varepsilon_{rdm}+\Delta\varepsilon_{rda})}\\
+&+ \frac{R}{N_{\text{NS}}}e^{-\beta(\Delta\varepsilon_{rdm}+\Delta\varepsilon_{rda}+\Delta F_{\text{loop}})}\Bigg]^{-1}
+\end{aligned}
+$$
+
+::: {.callout-tip collapse="true" title="The full expression for p_bound"}
+$$
+\begin{aligned}
+p_{\text{bound}}(P,R;N_{\text{NS}}) = \frac{P}{N_{\text{NS}}}e^{-\beta\Delta\varepsilon_{pd}}\left(1 + \frac{R}{N_{\text{NS}}}e^{-\beta\Delta\varepsilon_{rda}}\right)
+\Bigg[\,&1 + \frac{P}{N_{\text{NS}}}e^{-\beta\Delta\varepsilon_{pd}}\left(1 + \frac{R}{N_{\text{NS}}}e^{-\beta\Delta\varepsilon_{rda}}\right)\\
+&+ \frac{R}{N_{\text{NS}}}\left(e^{-\beta\Delta\varepsilon_{rdm}} + e^{-\beta\Delta\varepsilon_{rda}}\right)\\
+&+ \frac{R(R-1)}{(N_{\text{NS}})^2}e^{-\beta(\Delta\varepsilon_{rdm}+\Delta\varepsilon_{rda})}\\
+&+ \frac{R}{N_{\text{NS}}}e^{-\beta(\Delta\varepsilon_{rdm}+\Delta\varepsilon_{rda}+\Delta F_{\text{loop}})}\Bigg]^{-1}
+\end{aligned}
+$$
+:::
+
+For a weak promoter the repression is again $\left[F_{\text{reg}}\right]^{-1}$:
+
+$$
+\begin{aligned}
+\text{repression}(N_{bp}) = \left[F_{\text{reg}}\right]^{-1} = \Bigg[\,&1 + \frac{R}{N_{\text{NS}}}\left(e^{-\beta\Delta\varepsilon_{rdm}} + e^{-\beta\Delta\varepsilon_{rda}}\right)\\
+&+ \frac{R(R-1)}{(N_{\text{NS}})^2}e^{-\beta(\Delta\varepsilon_{rdm}+\Delta\varepsilon_{rda})}\\
+&+ \frac{R}{N_{\text{NS}}}e^{-\beta(\Delta\varepsilon_{rdm}+\Delta\varepsilon_{rda}+\Delta F_{\text{loop}})}\Bigg]\left(1 + \frac{R}{N_{\text{NS}}}e^{-\beta\Delta\varepsilon_{rda}}\right)^{-1}
+\end{aligned}
+$$
+
+It is written as a function of $N_{bp}$, the number of base pairs in the loop, because the cost $\Delta F_{\text{loop}}$ depends on the distance between the two operators.
+
+The chart shows the fold-change, which is 1 / repression, for three choices of main operator (Om) with O2 as the auxiliary operator (Oa). These pairs were measured by Oehler et al. (1994), so they are not the Oid construct from above. The slider starts at $\Delta F_{\text{loop}} = 9.1\,k_BT$, the value the book fitted to those measurements. Move it to make the loop cheaper or more expensive:
+
+```{ojs}
+//| echo: false
+viewof dF_loop_lp = Inputs.range([0, 15], {step: 0.1, value: 9.1, label: "Looping free energy ΔF_loop (k_B T)"})
+```
+
+```{ojs}
+//| echo: false
+loopData = {
+  const N_NS = 4.6e6;
+  const nm_to_copies = 0.602;  // 1 nM in a cell of about 1 fL is about 0.6 molecules
+  const eps = {O1: -16.9, O2: -14.4, O3: -11.2};  // Δε_rd (k_B T)
+  const pairs = [["O1", "O2"], ["O2", "O2"], ["O3", "O2"]];  // [main, auxiliary]
+  const rows = [];
+
+  for (const [om, oa] of pairs) {
+    const label = `Om = ${om}, Oa = ${oa}`;
+    for (let i = 0; i <= 120; i++) {
+      const conc = Math.pow(10, (i * 4) / 120);  // 1 nM to 10^4 nM
+      const R = conc * nm_to_copies;
+      const e_m = Math.exp(-eps[om]);
+      const e_a = Math.exp(-eps[oa]);
+      const repression = (1 + (R / N_NS) * (e_m + e_a)
+                            + (R * (R - 1) / (N_NS * N_NS)) * e_m * e_a
+                            + (R / N_NS) * e_m * e_a * Math.exp(-dF_loop_lp)) /
+                         (1 + (R / N_NS) * e_a);
+      rows.push({conc, fold_change: 1 / repression, series: label});
+    }
+  }
+  return rows;
+}
+
+Plot.plot({
+  height: 380,
+  marginLeft: 60,
+  marginBottom: 45,
+  x: {type: "log", label: "Lac repressor concentration (nM)", grid: true},
+  y: {type: "log", label: "Fold-change (1 / repression)", grid: true, domain: [1e-5, 1], tickFormat: ".0e"},
+  color: {
+    legend: true,
+    domain: ["Om = O1, Oa = O2", "Om = O2, Oa = O2", "Om = O3, Oa = O2"],
+    range: ["#1e3a8a", "#2563eb", "#93c5fd"]
+  },
+  marks: [
+    Plot.line(loopData, {x: "conc", y: "fold_change", stroke: "series", strokeWidth: 2.5, tip: true})
+  ]
+})
+```
+
+## Takeaways
+
+- **One measurement gives one energy.** For a weak promoter, repression is $1 + \frac{R}{N_{\text{NS}}}e^{-\beta\Delta\varepsilon_{rd}}$, so the data give the binding energy of each operator directly.
+- **Looping adds one more state.** A single LacI holding both operators is another way to keep RNAP off the promoter.
+- **Distance matters through $\Delta F_{\text{loop}}$.** The cheaper the loop, the stronger the repression.
+
+## Sources
+
+- R. Phillips, J. Kondev and J. Theriot, *Physical Biology of the Cell*, 1st ed. (Garland Science, 2009), chapter 19. These are my study notes on that chapter, and the model, the equations and the binding energies follow the book.
+- S. Oehler et al., "Quality and position of the three *lac* operators of *E. coli* define efficiency of repression", *EMBO J.* 13, 3348–3355 (1994). [doi:10.1002/j.1460-2075.1994.tb06637.x](https://doi.org/10.1002/j.1460-2075.1994.tb06637.x). Source of the repression table and of the operator pairs in the chart.
+- J. Müller, S. Oehler and B. Müller-Hill, "Repression of *lac* promoter as a function of distance, phase and quality of an auxiliary *lac* operator", *J. Mol. Biol.* 257, 21–29 (1996). [doi:10.1006/jmbi.1996.0143](https://doi.org/10.1006/jmbi.1996.0143). Source of the looping construct.

@@ -1,0 +1,89 @@
+---
+title: "Scoring sequence alignments: when is a score significant?"
+description: "Random sequences also get a score, so a high score alone is not enough."
+date: "2026-12-10"
+categories:
+  - sequence analysis
+draft: true
+---
+
+::: {.callout-note appearance="simple"}
+**Sequence series.** [Part 1: biological information](../2026-12-03-biological-information/index.qmd) · Part 2: scoring alignments (this post)
+:::
+
+When we compare one sequence against all the sequences in a dataset, some of them will score well just by luck. So before we trust a high score, we need to know what random sequences would score.
+
+## Random sequences have a nonzero score
+
+To keep it simple, sort all amino acids into two groups: hydrophobic (H, written as 1) and polar (P, written as 0). At each position we compare the letter $\sigma$ of the first sequence with the letter $\sigma'$ of the second one:
+
+| Position | Score |
+|----------|-------|
+| Both H | $\varepsilon_{HH}$ |
+| Both P | $\varepsilon_{PP}$ |
+| One of each | $\varepsilon_{HP}$ |
+
+As one formula, this is
+
+$$
+S(\sigma, \sigma') = \varepsilon_{HH}\,\sigma\sigma' + \varepsilon_{PP}(1-\sigma)(1-\sigma') + \varepsilon_{HP}\left[\sigma(1-\sigma') + (1-\sigma)\sigma'\right]
+$$
+
+Now take two random sequences of length $N$. Let $p$ be the probability of finding a 0, so the probability of finding a 1 is $1-p$. We write $\langle S \rangle$ for the average of a quantity $S$. The average total score is the sum over all positions, and every position is statistically the same:
+
+$$
+\langle S_{\text{tot}} \rangle = \left\langle \sum_{i=1}^{N} S(\sigma_i, \sigma'_i) \right\rangle = N\,\langle S(\sigma, \sigma') \rangle
+$$
+
+The two sequences are independent, so $\langle \sigma\sigma' \rangle = \langle \sigma \rangle \langle \sigma' \rangle$. The average of one letter is
+
+$$
+\langle \sigma \rangle = 1\cdot(1-p) + 0\cdot p = 1-p = \langle \sigma' \rangle
+$$
+
+and therefore
+
+$$
+\langle S_{\text{tot}} \rangle = N\left[\varepsilon_{HH}(1-p)^2 + \varepsilon_{PP}\,p^2 + 2\,\varepsilon_{HP}\,p(1-p)\right]
+$$
+
+In general this is not zero. Its sign depends on the scores and on $p$, because matches score positive and mismatches score negative. With the simplest scoring, 1 for a match and 0 for a mismatch, it is $N\left[(1-p)^2 + p^2\right]$, which is always positive.
+
+The average alone does not tell us whether a given score is unusual. For that, we need the whole distribution of random scores.
+
+## The distribution of the best scores
+
+An alignment search keeps the *highest* score it finds. Imagine drawing 100 samples from a Gaussian and keeping only the largest one. If we do this many times, the largest values follow an extreme-value distribution known as the **Gumbel distribution**. The probability that the best score $x_{\text{max}}$ is higher than $x$ is
+
+$$
+P(x_{\text{max}} > x) = 1 - \exp\left(-\kappa\, e^{-\lambda x}\right)
+$$
+
+where $\lambda$ sets the width of the distribution, and $\kappa$ and $\lambda$ together set the position of its peak. The probability of finding a best score between $x$ and $x+dx$ is then $p(x)\,dx$, with
+
+$$
+p(x) = \kappa\lambda\, e^{-\lambda x}\, \exp\left(-\kappa\, e^{-\lambda x}\right)
+$$
+
+A score is significant when it lies far out in the right tail of this distribution.
+
+## Similar function does not need a similar sequence
+
+Sequence similarity and functional similarity do not always go together. Actin and two of its bacterial analogs are a good example:
+
+- **ParM** helps to separate the copies of a plasmid when a bacterium divides.
+- **MreB** helps a bacterium to keep its shape.
+
+The three proteins have similar structures, but only 10 out of more than 300 amino acids are the same in all of them. How can such distinct proteins be so alike? If we color the hydrophobic and polar residues differently, small patches show the same pattern in all three, even where the amino acids themselves are different.
+
+So two proteins can be alike in structure and function even when their sequences look unrelated.
+
+## Still to write
+
+- The scoring model for a given alignment
+- Comparing all amino acids with a 20 × 20 matrix
+- Sequence and evolution
+
+## Source
+
+These are my study notes on R. Phillips, J. Kondev and J. Theriot, *Physical Biology of the Cell*, 1st ed. (Garland Science, 2009), section 18.2.

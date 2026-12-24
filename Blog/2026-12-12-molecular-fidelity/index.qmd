@@ -1,0 +1,86 @@
+---
+title: "Molecular fidelity: why is translation so accurate?"
+description: "Hydrogen bonds alone predict an error in about every seven codons. The ribosome does about 1000 times better."
+date: "2026-12-12"
+categories:
+  - biophysics
+  - translation
+---
+
+Biological reactions require precise recognition. The error rate is about $10^{-9}$ in DNA replication and about $10^{-4}$ in translation. Based on thermodynamics alone, this is much better than we would expect.
+
+So how do molecules achieve such a high degree of accuracy? In this post I look at one case: a tRNA binding to its codon on the mRNA during translation.
+
+## The thermodynamic view
+
+### A model with two codons
+
+Let's assume there are only two types of codon, 0 and 1. Binding the correct codon ($0$–$0$ or $1$–$1$) has the energy $\epsilon_{\text{corr}}$, and binding the wrong one ($0$–$1$ or $1$–$0$) has the energy $\epsilon_{\text{err}}$.
+
+The binding site has three states: unoccupied, correct tRNA bound, or wrong tRNA bound. The partition function is
+
+$$Z = Z_{\text{unoccupied}} + Z_{\text{corr}} + Z_{\text{err}}$$
+
+with the weights
+
+| State | Weight |
+|-------|--------|
+| Unoccupied | $1$ |
+| Correct tRNA bound | $\dfrac{L_{\text{corr}}}{\Omega}\,e^{-\beta(\epsilon_{\text{corr}}-\epsilon_{\text{sol}})}$ |
+| Wrong tRNA bound | $\dfrac{L_{\text{err}}}{\Omega}\,e^{-\beta(\epsilon_{\text{err}}-\epsilon_{\text{sol}})}$ |
+
+Here $L_{\text{corr}}$ and $L_{\text{err}}$ are the numbers of correct and wrong tRNAs, $\Omega$ is the number of places a tRNA can be in solution, and $\epsilon_{\text{sol}}$ is its energy in solution.
+
+### The predicted error rate
+
+The probabilities of the two bound states are $p_{\text{err}} = Z_{\text{err}}/Z$ and $p_{\text{corr}} = Z_{\text{corr}}/Z$. In their ratio, $Z$, $\Omega$ and $\epsilon_{\text{sol}}$ all cancel:
+
+$$\frac{p_{\text{err}}}{p_{\text{corr}}} = \frac{L_{\text{err}}}{L_{\text{corr}}}\,e^{-\beta(\epsilon_{\text{err}}-\epsilon_{\text{corr}})}$$
+
+When both tRNAs are equally concentrated ($L_{\text{err}} = L_{\text{corr}}$), only the energy gap $\Delta\epsilon = \epsilon_{\text{err}} - \epsilon_{\text{corr}}$ is left:
+
+$$\frac{p_{\text{err}}}{p_{\text{corr}}} = e^{-\beta\Delta\epsilon}$$
+
+### Prediction and reality
+
+Codon recognition relies on the hydrogen bonds between codon and anticodon, so we can assume $\Delta\epsilon \sim 2\,k_BT$. This gives an error rate of $e^{-2} \approx 0.135$, or one error in about every seven codons. The real ribosome is about 1000 times more accurate.
+
+We can also turn the question around. Which energy gap would give the observed error rate of $10^{-4}$?
+
+$$\Delta\epsilon = -k_BT \ln(10^{-4}) = 4 \times 2.3\, k_BT = 9.2\, k_BT$$
+
+That is far more than the $2\,k_BT$ we assumed. Hydrogen bonds alone cannot account for the observed accuracy.
+
+## The kinetic view
+
+The same result comes out of the kinetics. Consider the reactions
+
+$$R + T_{\text{corr}} \rightleftharpoons RT_{\text{corr}} \rightarrow \text{elongation}$$
+$$R + T_{\text{err}} \rightleftharpoons RT_{\text{err}} \rightarrow \text{elongation}$$
+
+where $R$ is the ribosome, $T$ the tRNA and $RT$ their complex. The rate constants $k_{+}$ and $k_{-}$ say how fast a tRNA binds to the ribosome and how fast it leaves. The superscripts $c$ and $e$ stand for the correct and the wrong tRNA.
+
+If elongation is slow compared with binding and unbinding, we can leave it out of the rate equations:
+
+$$\frac{d[RT_{\text{corr}}]}{dt} = k_{+}^{c}[R][T_{\text{corr}}] - k_{-}^{c}[RT_{\text{corr}}]$$
+$$\frac{d[RT_{\text{err}}]}{dt} = k_{+}^{e}[R][T_{\text{err}}] - k_{-}^{e}[RT_{\text{err}}]$$
+
+At steady state both are zero, which gives the dissociation constant
+
+$$K_d = \frac{[R][T]}{[RT]} = \frac{k_{-}}{k_{+}}$$
+
+Now assume that both tRNAs are equally concentrated, $[T_{\text{err}}] \approx [T_{\text{corr}}]$, and bind equally fast, $k_{+}^{e} \approx k_{+}^{c}$. The error rate is then
+
+$$\frac{p_{\text{err}}}{p_{\text{corr}}} = \frac{[RT_{\text{err}}]}{[RT_{\text{corr}}]} = \frac{K_d^{\text{corr}}}{K_d^{\text{err}}} = \frac{k_{+}^{e}\,k_{-}^{c}}{k_{-}^{e}\,k_{+}^{c}} \approx \frac{k_{-}^{c}}{k_{-}^{e}}$$
+
+So the error rate is set by how much faster the wrong tRNA falls off. If the two differ only by a hydrogen bond, their dissociation constants differ by roughly 10-fold, which is the same conclusion as in the thermodynamic analysis.
+
+## Takeaways
+
+- **Binding alone gives one error in roughly seven to ten codons.** Thermodynamics and kinetics agree on this.
+- **The ribosome makes about one error in $10^{4}$.** Binding alone would need a gap of $9.2\,k_BT$ to reach that.
+- **Something else must correct the errors.** Translation has to have an error correction mechanism on top of simple binding.
+
+## Source
+
+These are my study notes on R. Phillips, J. Kondev and J. Theriot, *Physical Biology of the Cell*, 1st ed. (Garland Science, 2009), section 18.4. The model and the equations follow the book.
