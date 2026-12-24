@@ -1,31 +1,39 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://joeychoi1021.github.io/joey-blog/research/2026-10-08-hello-world/index.html</loc>
-    <lastmod>2026-10-09T19:08:44.831Z</lastmod>
-  </url>
-  <url>
-    <loc>https://joeychoi1021.github.io/joey-blog/index.html</loc>
-    <lastmod>2026-10-09T19:08:44.828Z</lastmod>
+    <loc>https://joeychoi1021.github.io/joey-blog/research.html</loc>
+    <lastmod>2026-12-24T18:01:53.207Z</lastmod>
   </url>
   <url>
     <loc>https://joeychoi1021.github.io/joey-blog/analysis.html</loc>
-    <lastmod>2026-10-09T19:08:44.827Z</lastmod>
+    <lastmod>2026-12-24T18:01:53.207Z</lastmod>
   </url>
   <url>
-    <loc>https://joeychoi1021.github.io/joey-blog/Blog.html</loc>
-    <lastmod>2026-10-09T19:08:44.827Z</lastmod>
+    <loc>https://joeychoi1021.github.io/joey-blog/Blog/2026-12-12-molecular-fidelity/index.html</loc>
+    <lastmod>2026-12-24T18:01:53.207Z</lastmod>
+  </url>
+  <url>
+    <loc>https://joeychoi1021.github.io/joey-blog/Blog/2026-12-12-gene-regulation-model/index.html</loc>
+    <lastmod>2026-12-24T18:01:53.207Z</lastmod>
   </url>
   <url>
     <loc>https://joeychoi1021.github.io/joey-blog/Blog/2026-10-08-hello-world/index.html</loc>
-    <lastmod>2026-10-09T19:08:44.827Z</lastmod>
+    <lastmod>2026-12-24T18:01:53.207Z</lastmod>
   </url>
   <url>
-    <loc>https://joeychoi1021.github.io/joey-blog/dailychecklist.html</loc>
-    <lastmod>2026-10-09T19:08:44.827Z</lastmod>
+    <loc>https://joeychoi1021.github.io/joey-blog/Blog.html</loc>
+    <lastmod>2026-12-24T18:01:53.205Z</lastmod>
   </url>
   <url>
-    <loc>https://joeychoi1021.github.io/joey-blog/research.html</loc>
-    <lastmod>2026-10-09T19:08:44.830Z</lastmod>
+    <loc>https://joeychoi1021.github.io/joey-blog/Blog/2026-12-12-lac-operon/index.html</loc>
+    <lastmod>2026-12-24T18:01:53.207Z</lastmod>
+  </url>
+  <url>
+    <loc>https://joeychoi1021.github.io/joey-blog/Blog/2026-12-16-genetic-switch/index.html</loc>
+    <lastmod>2026-12-24T18:01:53.207Z</lastmod>
+  </url>
+  <url>
+    <loc>https://joeychoi1021.github.io/joey-blog/index.html</loc>
+    <lastmod>2026-12-24T18:01:53.207Z</lastmod>
   </url>
 </urlset>

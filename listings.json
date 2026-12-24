@@ -1,18 +1,20 @@
 [
   {
+    "listing": "/research.html",
+    "items": []
+  },
+  {
     "listing": "/analysis.html",
     "items": []
   },
   {
     "listing": "/Blog.html",
     "items": [
+      "/Blog/2026-12-16-genetic-switch/index.html",
+      "/Blog/2026-12-12-gene-regulation-model/index.html",
+      "/Blog/2026-12-12-lac-operon/index.html",
+      "/Blog/2026-12-12-molecular-fidelity/index.html",
       "/Blog/2026-10-08-hello-world/index.html"
-    ]
-  },
-  {
-    "listing": "/research.html",
-    "items": [
-      "/research/2026-10-08-hello-world/index.html"
     ]
   }
 ]

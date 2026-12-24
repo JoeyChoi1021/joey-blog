@@ -7,10 +7,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 <meta name="author" content="Joey Choi">
-<meta name="dcterms.date" content="2026-10-08">
-<meta name="description" content="Who I am and why I’m starting this blog.">
+<meta name="dcterms.date" content="2026-12-16">
+<meta name="description" content="Two genes that repress each other can lock into one of two states.">
 
-<title>Hello, world – Joey Choi</title>
+<title>The genetic switch: how two repressors make a decision – Joey Choi</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -45,7 +45,7 @@ ul.task-list li input[type="checkbox"] {
 <link href="../../site_libs/quarto-html/quarto-syntax-highlighting-15634bcf2e68342d4ad2dfa704d543f6.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../site_libs/bootstrap/bootstrap-759232fa0b86b84cb2931155628a3b47.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-10e92483292a0e41ddd0b5885a56b217.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -73,10 +73,36 @@ ul.task-list li input[type="checkbox"] {
     "search-label": "Search"
   }
 }</script>
-<script src="../../site_libs/quarto-diagram/mermaid.min.js"></script>
-<script src="../../site_libs/quarto-diagram/mermaid-init.js"></script>
-<link href="../../site_libs/quarto-diagram/mermaid.css" rel="stylesheet">
 
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
 
 <link rel="stylesheet" href="../../styles.css">
 </head>
@@ -103,18 +129,6 @@ ul.task-list li input[type="checkbox"] {
 <span class="menu-text">Blog</span></a>
   </li>  
   <li class="nav-item">
-    <a class="nav-link" href="../../research.html"> 
-<span class="menu-text">Research</span></a>
-  </li>  
-  <li class="nav-item">
-    <a class="nav-link" href="../../analysis.html"> 
-<span class="menu-text">Analysis</span></a>
-  </li>  
-  <li class="nav-item">
-    <a class="nav-link" href="../../dailychecklist.html"> 
-<span class="menu-text">Daily checklist</span></a>
-  </li>  
-  <li class="nav-item">
     <a class="nav-link" href="../../files/wonhyung-choi-cv.pdf"> 
 <span class="menu-text">CV</span></a>
   </li>  
@@ -139,14 +153,15 @@ ul.task-list li input[type="checkbox"] {
 <header id="title-block-header" class="quarto-title-block default page-columns page-full">
   <div class="quarto-title-banner page-columns page-full">
     <div class="quarto-title column-body">
-      <h1 class="title">Hello, world</h1>
+      <h1 class="title">The genetic switch: how two repressors make a decision</h1>
                   <div>
         <div class="description">
-          Who I am and why I’m starting this blog.
+          Two genes that repress each other can lock into one of two states.
         </div>
       </div>
                           <div class="quarto-categories">
-                <div class="quarto-category">meta</div>
+                <div class="quarto-category">gene regulation</div>
+                <div class="quarto-category">biophysics</div>
               </div>
                   </div>
   </div>
@@ -164,7 +179,7 @@ ul.task-list li input[type="checkbox"] {
       <div>
       <div class="quarto-title-meta-heading">Published</div>
       <div class="quarto-title-meta-contents">
-        <p class="date">October 8, 2026</p>
+        <p class="date">December 16, 2026</p>
       </div>
     </div>
     
@@ -180,10 +195,16 @@ ul.task-list li input[type="checkbox"] {
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#why-a-blog" id="toc-why-a-blog" class="nav-link active" data-scroll-target="#why-a-blog">Why a blog?</a></li>
-  <li><a href="#what-to-expect" id="toc-what-to-expect" class="nav-link" data-scroll-target="#what-to-expect">What to expect</a></li>
+  <li><a href="#the-system" id="toc-the-system" class="nav-link active" data-scroll-target="#the-system">The system</a></li>
+  <li><a href="#the-rate-equations" id="toc-the-rate-equations" class="nav-link" data-scroll-target="#the-rate-equations">The rate equations</a>
+  <ul class="collapse">
+  <li><a href="#fewer-parameters" id="toc-fewer-parameters" class="nav-link" data-scroll-target="#fewer-parameters">Fewer parameters</a></li>
+  </ul></li>
+  <li><a href="#the-steady-states" id="toc-the-steady-states" class="nav-link" data-scroll-target="#the-steady-states">The steady states</a></li>
+  <li><a href="#takeaways" id="toc-takeaways" class="nav-link" data-scroll-target="#takeaways">Takeaways</a></li>
+  <li><a href="#sources" id="toc-sources" class="nav-link" data-scroll-target="#sources">Sources</a></li>
   </ul>
-<div class="toc-actions"><ul><li><a href="https://github.com/JoeyChoi1021/joey-blog/edit/main/research/2026-10-08-hello-world/index.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/JoeyChoi1021/joey-blog/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
+<div class="toc-actions"><ul><li><a href="https://github.com/JoeyChoi1021/joey-blog/edit/main/Blog/2026-12-16-genetic-switch/index.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/JoeyChoi1021/joey-blog/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
     </div>
 <!-- main -->
 <main class="content quarto-banner-title-block" id="quarto-document-content">
@@ -192,33 +213,141 @@ ul.task-list li input[type="checkbox"] {
 
 
 
-<p>I’m Joey (Wonhyung) Choi, an MSc Biology student at the University of Zurich. I work on <strong>single-cell chromatin accessibility</strong>: scATAC-seq and multiome (RNA + ATAC) sequencing. I do both the bench work and the analysis, so I call myself a <em>wet-dry hybrid</em>.</p>
-<p>Outside the lab I co-founded <strong>type_</strong>, a dating app, so some posts here will be about building software too.</p>
-<section id="why-a-blog" class="level2">
-<h2 class="anchored" data-anchor-id="why-a-blog">Why a blog?</h2>
-<p>Writing things down is how I check that I actually understand them. This is where those notes go:</p>
-<div class="cell" data-layout-align="default">
-<div class="cell-output-display">
-<div>
-<p></p><figure class="figure"><p></p>
-<div>
-<pre class="mermaid mermaid-js">flowchart LR
-  A[🧪 bench] --&gt; B[💻 analysis]
-  B --&gt; C[📝 write it up]
-  C -.-&gt; A
-</pre>
+<div class="callout callout-style-simple callout-note">
+<div class="callout-body d-flex">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
 </div>
-<p></p></figure><p></p>
+<div class="callout-body-container">
+<p><strong>Related.</strong> The probability that a repressor sits on a promoter, <span class="math inline">\(p_{\text{bound}}\)</span>, comes from <a href="../../Blog/2026-12-12-gene-regulation-model/index.html">Gene regulation, part 1</a>.</p>
 </div>
 </div>
 </div>
-</section>
-<section id="what-to-expect" class="level2">
-<h2 class="anchored" data-anchor-id="what-to-expect">What to expect</h2>
+<p>One of the beauties of biology is that gene regulation can work as a switch or as an oscillator. Cells turn genes on and off depending on cues from their environment, and some even do it in rhythm.</p>
+<p>In this post I look at how gene expression changes over time, using the simplest example: a <strong>switch made of two genes that repress each other</strong>.</p>
+<section id="the-system" class="level2">
+<h2 class="anchored" data-anchor-id="the-system">The system</h2>
+<svg viewbox="0 0 740 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Genetic switch with two promoters, two repressors, a reporter and two inducers" style="max-width:100%;height:auto;font-family:sans-serif;font-size:14px;">
+  <defs>
+    <marker id="gs-arrow" viewbox="0 0 10 10" refx="9" refy="5" markerwidth="7" markerheight="7" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="currentColor"></path>
+    </marker>
+  </defs>
+  <g fill="none" stroke="currentColor" stroke-width="2">
+    <!-- DNA backbone -->
+    <line x1="30" y1="188" x2="710" y2="188" stroke-width="3" opacity="0.5"></line>
+    <!-- transcription arrows from the two promoters -->
+    <path d="M 130 170 V 148 H 168" marker-end="url(#gs-arrow)"></path>
+    <path d="M 420 170 V 148 H 458" marker-end="url(#gs-arrow)"></path>
+    <!-- repressor 2 represses promoter 2 -->
+    <path d="M 215 170 V 90 H 385 V 128"></path>
+    <line x1="370" y1="128" x2="400" y2="128" stroke-width="4"></line>
+    <!-- repressor 1 represses promoter 1 -->
+    <path d="M 500 206 V 280 H 95 V 238"></path>
+    <line x1="80" y1="238" x2="110" y2="238" stroke-width="4"></line>
+    <!-- inducer 2 acts on repressor 2 -->
+    <line x1="300" y1="52" x2="300" y2="80"></line>
+    <line x1="286" y1="80" x2="314" y2="80" stroke-width="4"></line>
+    <!-- inducer 1 acts on repressor 1 -->
+    <line x1="300" y1="322" x2="300" y2="292"></line>
+    <line x1="286" y1="292" x2="314" y2="292" stroke-width="4"></line>
+  </g>
+  <!-- genes and promoters -->
+  <rect x="50" y="170" width="90" height="36" rx="4" fill="#475569"></rect>
+  <rect x="145" y="170" width="140" height="36" rx="4" fill="#2563eb"></rect>
+  <rect x="340" y="170" width="90" height="36" rx="4" fill="#475569"></rect>
+  <rect x="435" y="170" width="130" height="36" rx="4" fill="#ea580c"></rect>
+  <rect x="570" y="170" width="110" height="36" rx="4" fill="#16a34a"></rect>
+  <g fill="#ffffff" text-anchor="middle">
+    <text x="95" y="193">promoter 1</text>
+    <text x="215" y="193">repressor 2</text>
+    <text x="385" y="193">promoter 2</text>
+    <text x="500" y="193">repressor 1</text>
+    <text x="625" y="193">reporter</text>
+  </g>
+  <!-- inducers -->
+  <g fill="currentColor" text-anchor="middle" font-weight="bold">
+    <text x="300" y="42">inducer 2</text>
+    <text x="300" y="340">inducer 1</text>
+  </g>
+</svg>
 <ul>
-<li>Methods explained with diagrams — I learn visually</li>
-<li>Pipelines and the mistakes I made building them</li>
-<li>The occasional note on shipping an app</li>
+<li>Promoter 1 drives repressor 2, and repressor 2 shuts down promoter 2.</li>
+<li>Promoter 2 drives repressor 1 (and a reporter), and repressor 1 shuts down promoter 1.</li>
+<li>Each inducer switches off one of the repressors.</li>
+</ul>
+</section>
+<section id="the-rate-equations" class="level2">
+<h2 class="anchored" data-anchor-id="the-rate-equations">The rate equations</h2>
+<p>Let <span class="math inline">\(c_1\)</span> and <span class="math inline">\(c_2\)</span> be the concentrations of the two repressors. Two processes change them:</p>
+<ol type="1">
+<li><p><strong>Degradation.</strong> Each protein is lost at a rate proportional to its concentration, <span class="math inline">\(-Kc_1\)</span> and <span class="math inline">\(-Kc_2\)</span>.</p></li>
+<li><p><strong>Production, reduced by the other repressor.</strong> The production rate is <span class="math inline">\(\gamma(1-p_{\text{bound}})\)</span>, where <span class="math inline">\(\gamma\)</span> is the basal rate and <span class="math inline">\(p_{\text{bound}}\)</span> is the probability that the other repressor sits on the promoter.</p></li>
+</ol>
+<p>For <span class="math inline">\(p_{\text{bound}}\)</span> we use the Hill function, with the binding constant <span class="math inline">\(K_b\)</span> and the Hill coefficient <span class="math inline">\(n\)</span>. For the promoter that repressor 1 binds, it is</p>
+<p><span class="math display">\[
+p_{\text{bound}}(c_1) = \frac{K_b\,c_1^{\,n}}{1 + K_b\,c_1^{\,n}}
+\]</span></p>
+<p>so the production rate of protein 2 is</p>
+<p><span class="math display">\[
+\gamma\left(1 - p_{\text{bound}}\right) = \frac{\gamma}{1 + K_b\,c_1^{\,n}}
+\]</span></p>
+<p>Putting both processes together gives</p>
+<p><span class="math display">\[
+\begin{aligned}
+\frac{dc_1}{dt} &amp;= -Kc_1 + \frac{\gamma}{1 + K_b\,c_2^{\,n}},\\[6pt]
+\frac{dc_2}{dt} &amp;= -Kc_2 + \frac{\gamma}{1 + K_b\,c_1^{\,n}}.
+\end{aligned}
+\]</span></p>
+<section id="fewer-parameters" class="level3">
+<h3 class="anchored" data-anchor-id="fewer-parameters">Fewer parameters</h3>
+<p>To simplify, we use <span class="math inline">\(u = K_b^{1/n}\,c_1\)</span> and <span class="math inline">\(v = K_b^{1/n}\,c_2\)</span>, and measure time in units of <span class="math inline">\(1/K\)</span>. Only one parameter besides <span class="math inline">\(n\)</span> is left, <span class="math inline">\(\alpha = \gamma K_b^{1/n}/K\)</span>, which is the strength of production:</p>
+<p><span class="math display">\[
+\begin{aligned}
+\frac{du}{dt} &amp;= -u + \frac{\alpha}{1 + v^{\,n}},\\[6pt]
+\frac{dv}{dt} &amp;= -v + \frac{\alpha}{1 + u^{\,n}}.
+\end{aligned}
+\]</span></p>
+</section>
+</section>
+<section id="the-steady-states" class="level2">
+<h2 class="anchored" data-anchor-id="the-steady-states">The steady states</h2>
+<p>At steady state, <span class="math inline">\(du/dt = 0\)</span> and <span class="math inline">\(dv/dt = 0\)</span>:</p>
+<p><span class="math display">\[
+u^* = \frac{\alpha}{1 + v^{*\,n}}, \qquad v^* = \frac{\alpha}{1 + u^{*\,n}}
+\]</span></p>
+<p>The equations are symmetric in <span class="math inline">\(u\)</span> and <span class="math inline">\(v\)</span>, so one solution is easy to see: <span class="math inline">\(u^* = v^*\)</span>. But this one does not behave like a switch, because both genes are equally on.</p>
+<p>To find the others, write <span class="math inline">\(f(x) = \alpha/(1+x^n)\)</span>. The steady states are <span class="math inline">\(u^*=f(v^*)\)</span> and <span class="math inline">\(v^*=f(u^*)\)</span>, so <span class="math inline">\(u^* = f(f(u^*))\)</span>. For <span class="math inline">\(n = 2\)</span> this is</p>
+<p><span class="math display">\[
+u^* = \frac{\alpha}{1 + \left(\dfrac{\alpha}{1 + u^{*\,2}}\right)^{2}}
+\]</span></p>
+<p>which can be rearranged into two factors:</p>
+<p><span class="math display">\[
+\left(u^{*2} - \alpha u^* + 1\right)\left(u^{*3} + u^* - \alpha\right) = 0
+\]</span></p>
+<ul>
+<li><p><strong>The second factor</strong> is the symmetric solution, <span class="math inline">\(u^* = v^*\)</span>.</p></li>
+<li><p><strong>The first factor</strong> gives the switch:</p>
+<p><span class="math display">\[
+u^* = \frac{\alpha \pm \sqrt{\alpha^2 - 4}}{2}, \qquad v^* = \frac{1}{u^*}
+\]</span></p>
+<p>These two solutions exist only when <span class="math inline">\(\alpha &gt; 2\)</span>. In one of them <span class="math inline">\(u\)</span> is high and <span class="math inline">\(v\)</span> is low, and in the other it is the opposite.</p></li>
+</ul>
+</section>
+<section id="takeaways" class="level2">
+<h2 class="anchored" data-anchor-id="takeaways">Takeaways</h2>
+<p>For <span class="math inline">\(n = 2\)</span>:</p>
+<ul>
+<li><strong>Weak production (<span class="math inline">\(\alpha &lt; 2\)</span>) gives no switch.</strong> There is one steady state, and both genes are equally on.</li>
+<li><strong>Strong production (<span class="math inline">\(\alpha &gt; 2\)</span>) gives a switch.</strong> The balanced state becomes unstable, and the system settles with one gene on and the other one off.</li>
+<li><strong>The starting point decides which gene wins.</strong> An inducer can flip the switch by turning off the repressor that is currently winning.</li>
+</ul>
+</section>
+<section id="sources" class="level2">
+<h2 class="anchored" data-anchor-id="sources">Sources</h2>
+<ul>
+<li>R. Phillips, J. Kondev and J. Theriot, <em>Physical Biology of the Cell</em>, 1st ed.&nbsp;(Garland Science, 2009), section 19.3. These are my study notes on that section. The equations follow the book, and the drawing is based on its Figure 19.26.</li>
+<li>T. S. Gardner, C. R. Cantor and J. J. Collins, “Construction of a genetic toggle switch in <em>Escherichia coli</em>”, <em>Nature</em> 403, 339–342 (2000). <a href="https://doi.org/10.1038/35002131">doi:10.1038/35002131</a>. The experiment behind this model.</li>
 </ul>
 
 
@@ -630,4 +759,4 @@ ul.task-list li input[type="checkbox"] {
 
 
 
-<footer class="footer"><div class="nav-footer"><div class="nav-footer-center"><div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/JoeyChoi1021/joey-blog/edit/main/research/2026-10-08-hello-world/index.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/JoeyChoi1021/joey-blog/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div></div></footer></body></html>
+<footer class="footer"><div class="nav-footer"><div class="nav-footer-center"><div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/JoeyChoi1021/joey-blog/edit/main/Blog/2026-12-16-genetic-switch/index.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/JoeyChoi1021/joey-blog/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div></div></footer></body></html>
