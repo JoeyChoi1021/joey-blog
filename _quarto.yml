@@ -17,7 +17,7 @@ website:
   navbar:
     right:
       - Blog.qmd
-      - research.qmd
+      #- research.qmd # hidden until the first research post is ready
       #- analysis.qmd # hidden until the first analysis is approved for publishing
       #- job application.qmd
       - text: CV
