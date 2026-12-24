@@ -34,7 +34,7 @@ Two details matter for the model:
 
 ### The data
 
-In these experiments the auxiliary binding sites were deleted, so only one operator (O1, O2 or O3) was left in front of the *lacZ* gene. Repression was measured at two different numbers of Lac repressors per cell. For the model, the only thing that differs between the operators is the binding energy of the repressor.
+In the experiments of Oehler et al. (1994), the auxiliary binding sites were deleted, so only one operator (O1, O2 or O3) was left in front of the *lacZ* gene. Repression was measured at two different numbers of Lac repressors per cell. For the model, the only thing that differs between the operators is the binding energy of the repressor.
 
 | Operator | Repression at 50 repressors | Repression at 900 repressors |
 |----------|----------------------------:|-----------------------------:|
@@ -72,7 +72,7 @@ O1 binds the repressor most strongly and O3 most weakly. With these values we ca
 
 ### A simpler construct
 
-To see how looping affects repression, we can use a newly designed DNA construct:
+To see how looping affects repression, we can use a DNA construct that Müller et al. (1996) designed for this:
 
 ```
   Oid ──[ spacer DNA ]── (CAP ✗) ── promoter ─ O1 ──────── lacZ
@@ -87,8 +87,8 @@ Compared with the natural *lac* operon, several elements were removed or replace
 |-----|--------|---------------------|
 | CAP site | Deleted | Takes activation out of the problem, so only the repressor affects the promoter. |
 | O2 | Deleted | Only O1 and Oid are left, so a loop can only form between those two. |
-| O3 | Replaced by Oid | Oid is much stronger than O3 and about as strong as O1. Two operators of similar strength make looping easy to measure. |
-| Promoter | Replaced by a stronger one | I still have to look up the reason for this one. |
+| O3 | Replaced by Oid | Oid is much stronger than O3 and about as strong as O1. When the authors put the weaker O3 back, repression went down. |
+| Promoter | Replaced by the stronger *lac*UV5 promoter | It does not depend on CAP, which fits with deleting the CAP site. |
 
 After these changes, only one variable changes the repression: the distance between the two operators.
 
@@ -181,7 +181,7 @@ $$
 
 It is written as a function of $N_{bp}$, the number of base pairs in the loop, because the cost $\Delta F_{\text{loop}}$ depends on the distance between the two operators.
 
-The chart shows the fold-change, which is 1 / repression, for three choices of main operator (Om) with O2 as the auxiliary operator (Oa). It starts at $\Delta F_{\text{loop}} = 9.1\,k_BT$. Move the slider to make the loop cheaper or more expensive:
+The chart shows the fold-change, which is 1 / repression, for three choices of main operator (Om) with O2 as the auxiliary operator (Oa). These pairs were measured by Oehler et al. (1994), so they are not the Oid construct from above. The slider starts at $\Delta F_{\text{loop}} = 9.1\,k_BT$, the value the book fitted to those measurements. Move it to make the loop cheaper or more expensive:
 
 ```{ojs}
 //| echo: false
@@ -236,3 +236,9 @@ Plot.plot({
 - **One measurement gives one energy.** For a weak promoter, repression is $1 + \frac{R}{N_{\text{NS}}}e^{-\beta\Delta\varepsilon_{rd}}$, so the data give the binding energy of each operator directly.
 - **Looping adds one more state.** A single LacI holding both operators is another way to keep RNAP off the promoter.
 - **Distance matters through $\Delta F_{\text{loop}}$.** The cheaper the loop, the stronger the repression.
+
+## Sources
+
+- R. Phillips, J. Kondev and J. Theriot, *Physical Biology of the Cell*, 1st ed. (Garland Science, 2009), chapter 19. These are my study notes on that chapter, and the model, the equations and the binding energies follow the book.
+- S. Oehler et al., "Quality and position of the three *lac* operators of *E. coli* define efficiency of repression", *EMBO J.* 13, 3348–3355 (1994). [doi:10.1002/j.1460-2075.1994.tb06637.x](https://doi.org/10.1002/j.1460-2075.1994.tb06637.x). Source of the repression table and of the operator pairs in the chart.
+- J. Müller, S. Oehler and B. Müller-Hill, "Repression of *lac* promoter as a function of distance, phase and quality of an auxiliary *lac* operator", *J. Mol. Biol.* 257, 21–29 (1996). [doi:10.1006/jmbi.1996.0143](https://doi.org/10.1006/jmbi.1996.0143). Source of the looping construct.

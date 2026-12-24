@@ -216,7 +216,7 @@ Is recruitment really all an activator does? Bypass experiments test this by mix
 - **Type 1, non-tethered:** fuse the activation domain of an activator to a different protein that has its own DNA-binding domain.
 - **Type 2, tethered:** attach the activator directly to RNAP, so that the two travel together.
 
-In both cases the gene of interest was still activated. In the model, though, the two designs lead to different quantitative outcomes, which makes them a good test of how far the idea of regulated recruitment holds.
+In both cases the gene was still switched on, which supports the recruitment idea. But the model predicts different numbers for the two designs, so measuring both is a stricter test.
 
 **Type 1** is the case we already solved. It has the same four states as above, so its total weight is $W_{nt} = Z_{\text{tot}}(P,A;N_{\text{NS}})$. A different fusion protein only changes the values of $\Delta\varepsilon_{ad}$ and $\varepsilon_{pa}$.
 
@@ -431,3 +431,7 @@ Binding strength is not one fixed value. A cell can change a few base pairs of a
 - **Weak promoters leave room for control.** A promoter that is always full cannot be regulated.
 
 Next, [part 2](../2026-12-12-lac-operon/index.qmd) uses this model on a real system, the *lac* operon.
+
+## Source
+
+These are my study notes on R. Phillips, J. Kondev and J. Theriot, *Physical Biology of the Cell*, 1st ed. (Garland Science, 2009), chapter 19. The model and the equations follow the book.

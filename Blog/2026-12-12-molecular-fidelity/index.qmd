@@ -77,6 +77,10 @@ So the error rate is set by how much faster the wrong tRNA falls off. If the two
 
 ## Takeaways
 
-- **Binding alone gives roughly one error in ten codons.** Thermodynamics and kinetics agree on this.
+- **Binding alone gives one error in roughly seven to ten codons.** Thermodynamics and kinetics agree on this.
 - **The ribosome makes about one error in $10^{4}$.** Binding alone would need a gap of $9.2\,k_BT$ to reach that.
 - **Something else must correct the errors.** Translation has to have an error correction mechanism on top of simple binding.
+
+## Source
+
+These are my study notes on R. Phillips, J. Kondev and J. Theriot, *Physical Biology of the Cell*, 1st ed. (Garland Science, 2009), section 18.4. The model and the equations follow the book.

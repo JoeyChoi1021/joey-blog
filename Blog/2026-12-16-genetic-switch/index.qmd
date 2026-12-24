@@ -146,3 +146,8 @@ For $n = 2$:
 - **Weak production ($\alpha < 2$) gives no switch.** There is one steady state, and both genes are equally on.
 - **Strong production ($\alpha > 2$) gives a switch.** The balanced state becomes unstable, and the system settles with one gene on and the other one off.
 - **The starting point decides which gene wins.** An inducer can flip the switch by turning off the repressor that is currently winning.
+
+## Sources
+
+- R. Phillips, J. Kondev and J. Theriot, *Physical Biology of the Cell*, 1st ed. (Garland Science, 2009), section 19.3. These are my study notes on that section. The equations follow the book, and the drawing is based on its Figure 19.26.
+- T. S. Gardner, C. R. Cantor and J. J. Collins, "Construction of a genetic toggle switch in *Escherichia coli*", *Nature* 403, 339–342 (2000). [doi:10.1038/35002131](https://doi.org/10.1038/35002131). The experiment behind this model.
